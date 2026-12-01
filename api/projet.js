@@ -49,7 +49,8 @@ export default async function handler(req, res) {
       fetch(`https://api.github.com/repos/${REPO}/contents/data/site-config.json`, {
         headers: { 'Accept': 'application/vnd.github.raw' }
       }),
-      fetch(`${siteUrl}/index.html`)
+      // Sur Cloudflare, le Worker lit directement ses fichiers statiques (req.fetchAsset)
+      req.fetchAsset ? req.fetchAsset('/') : fetch(`${siteUrl}/index.html`)
     ]);
 
     let html = htmlRes.ok ? await htmlRes.text() : '';

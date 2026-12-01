@@ -1,0 +1,13 @@
+api
+data
+.claude
+.git
+.gitignore
+.vercelignore
+vercel.json
+wrangler.jsonc
+worker.js
+.assetsignore
+README.md
+node_modules
+.wrangler
