@@ -18,7 +18,11 @@ export default async function handler(req, res) {
     const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE}`, {
       headers: { ...headers, 'Accept': 'application/vnd.github.raw' }
     });
-    if (!r.ok) return res.status(r.status).json({ error: 'GitHub error' });
+    if (!r.ok) {
+      let detail = '';
+      try { detail = (await r.text()).slice(0, 200); } catch (e) {}
+      return res.status(r.status).json({ error: 'GitHub error', detail });
+    }
     const content = await r.json();
     return res.status(200).json(content);
   } catch(e) {
