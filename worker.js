@@ -15,6 +15,19 @@ import translate from './api/translate.js';
 import uploadImage from './api/upload-image.js';
 import verifyAuth from './api/verify-auth.js';
 
+// GitHub refuse toute requête sans en-tête User-Agent (erreur 403). Node/Vercel en envoie un
+// par défaut, pas les Workers : on l'ajoute pour les appels vers api.github.com.
+const fetchOriginal = globalThis.fetch.bind(globalThis);
+globalThis.fetch = (input, init) => {
+  const url = typeof input === 'string' ? input : (input && input.url) || String(input);
+  if (url.startsWith('https://api.github.com/')) {
+    const headers = new Headers((init && init.headers) || (input && input.headers) || {});
+    if (!headers.has('user-agent')) headers.set('user-agent', 'aardesign-worker');
+    return fetchOriginal(input, { ...(init || {}), headers });
+  }
+  return fetchOriginal(input, init);
+};
+
 const API = {
   'auth': auth,
   'generate-desc': generateDesc,
